@@ -9,7 +9,6 @@
   
     <nav class="header-center" id="navbar">
       <a href="{{ url('/') }}">Home</a>
-      <a href="{{ route('new') }}">New</a>
       <a href="{{ url('sale') }}">Sale</a>
       <a href="{{ url('products') }}">Products</a>
       <a href="{{ url('about') }}">About Us</a>

@@ -10,7 +10,6 @@ use App\Models\OrderItem;
 use App\Models\Province;
 use App\Models\District;
 use App\Models\Ward;
-use App\Http\Middleware\IsAdmin;
 
 class UserController extends Controller
 {
@@ -19,7 +18,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::where('role', 'user')->paginate(10);        //Hiển thị danh sách user
+        $users = User::where('role', 'user')->paginate(10); // Hiển thị danh sách user
         return view('admin.users.index', compact('users'));
     }
 
@@ -43,15 +42,20 @@ class UserController extends Controller
      * Display the specified resource.
      */
     public function show(string $id)
-{
-    $user = User::findOrFail($id);
+    {
+        $user = User::findOrFail($id);
 
-    $province = Province::where('code', $user->province_code)->value('name');
-    $district = District::where('code', $user->district_code)->value('name');
-    $ward = Ward::where('code', $user->ward_code)->value('name');
+        $province = Province::where('code', $user->province_code)->value('name');
+        $district = District::where('code', $user->district_code)->value('name');
 
-    return view('admin.users.show', compact('user', 'province', 'district', 'ward'));
-}
+        if ($user->ward_code) {
+            $ward = Ward::where('code', $user->ward_code)->value('name');
+        } else {
+            $ward = null; // hoặc giá trị mặc định
+        }
+
+        return view('admin.users.show', compact('user', 'province', 'district', 'ward'));
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -74,17 +78,23 @@ class UserController extends Controller
      */
     public function destroy(string $id)
     {
-       $user = User::findOrFail($id);
+        $user = User::findOrFail($id);
         $user->delete();
         return redirect()->route('admin.users.index')->with('success', 'Người dùng đã bị xoá.');
     }
 
+    /**
+     * Show orders of the user.
+     */
     public function orders(User $user)
     {
-        $orders = $user->orders;    // Xem đơn hàng của user
+        $orders = $user->orders; // Xem đơn hàng của user
         return view('admin.users.orders', compact('user', 'orders'));
     }
 
+    /**
+     * Toggle user's active status.
+     */
     public function toggleStatus($id)
     {
         $user = User::findOrFail($id);

@@ -17,32 +17,32 @@ use App\Mail\OrderConfirmation;
 class CartController extends Controller
 {
     public function add(Request $request, $id)
-{
-    $product = Product::findOrFail($id);
+    {
+        $product = Product::findOrFail($id);
 
-    $cart = session()->get('cart', []);
+        $cart = session()->get('cart', []);
 
-    if (isset($cart[$id])) {
-        $cart[$id]['quantity'] += 1;
-    } else {
-        $cart[$id] = [
-            'id' => $product->id,
-            'name' => $product->name,
-            'price' => $product->price,
-            'image' => $product->image,
-            'quantity' => 1
-        ];
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity'] += 1;
+        } else {
+            $cart[$id] = [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $product->price,
+                'image' => $product->image,
+                'quantity' => 1
+            ];
+        }
+
+        session()->put('cart', $cart);
+        if (auth()->check()) {
+            Cart::updateOrCreate(
+            ['user_id' => auth()->id(), 'product_id' => $id],
+            ['quantity' => $cart[$id]['quantity']]
+        );
+        }
+        return back()->with('message', 'Đã thêm vào giỏ hàng!');
     }
-
-    session()->put('cart', $cart);
-    if (auth()->check()) {
-        Cart::updateOrCreate(
-        ['user_id' => auth()->id(), 'product_id' => $id],
-        ['quantity' => $cart[$id]['quantity']]
-    );
-    }
-    return back()->with('message', 'Đã thêm vào giỏ hàng!');
-}
 
     public function view()
     {
@@ -116,6 +116,15 @@ class CartController extends Controller
 
 public function update(Request $request, $id)
 {
+
+    $quantity = (int) $request->quantity;
+
+    if ($quantity < 1 || $quantity > 10) {
+        return response()->json([
+            'error' => 'Số lượng không hợp lệ (phải từ 1 đến 10)',
+        ], 400);
+    }
+    
     $cart = session()->get('cart', []);
 
     if (isset($cart[$id])) {

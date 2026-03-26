@@ -36,6 +36,7 @@
                                    class="form-control form-control-sm quantity-input"
                                    value="{{ $item['quantity'] }}"
                                    min="1"
+                                   max="10"
                                    data-update-url="{{ route('cart.update', $id) }}"
                                    style="width: 70px;">
                         </td>
@@ -106,6 +107,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const url = this.dataset.updateUrl;
             const quantity = this.value;
             const row = this.closest('tr');
+
+            if (quantity > 10) {
+                alert("⚠️ Bạn chỉ có thể mua tối đa 10 sản phẩm mỗi loại.");
+                this.value = 10;
+                return;
+            }
 
             fetch(url, {
                 method: 'POST',

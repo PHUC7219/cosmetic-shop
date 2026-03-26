@@ -97,7 +97,7 @@ class CosmeticController extends Controller
 
         if ($request->hasFile('picture')) {
             $imageName = time() . '_' . $request->file('picture')->getClientOriginalName();
-            $request->file('picture')->move(public_path('images'), $imageName);
+            $request->file('picture')->move(public_path('image/products'), $imageName);
         }
 
         $product = new Product();

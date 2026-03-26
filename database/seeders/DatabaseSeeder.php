@@ -38,7 +38,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'phuc@gmail.com',
             'password' => bcrypt('123123q'),
-            'role' => 'admin'
+            'role' => 'admin',
+            'is_active' => 1,
         ]);
     }
 }
